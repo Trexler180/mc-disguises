@@ -7,7 +7,7 @@ import com.mojang.brigadier.exceptions.SimpleCommandExceptionType;
 import com.mojang.brigadier.suggestion.Suggestions;
 import com.mojang.brigadier.suggestion.SuggestionsBuilder;
 import net.minecraft.commands.CommandSourceStack;
-import net.minecraft.commands.SharedSuggestionProvider;
+import net.minecraft.commands.suggestions.SuggestionContext;
 import net.minecraft.network.chat.Component;
 
 import java.util.Arrays;
@@ -26,8 +26,8 @@ import java.util.stream.Collectors;
  *
  * USAGE IN COMMAND REGISTRATION:
  *   // type argument — resolves to DisguiseType
- *   Commands.argument("type", StringArgumentType.word())
- *       .suggests(DisguiseTypeArgument::suggest)
+ *   Commands.argument("type", CommandCompat.word())
+ *       .suggests(CommandCompat.suggestions(DisguiseTypeArgument::suggest))
  *       ...
  *       .executes(ctx -> {
  *           DisguiseType type = DisguiseTypeArgument.get(ctx, "type");
@@ -35,8 +35,8 @@ import java.util.stream.Collectors;
  *       })
  *
  *   // flags argument — context-sensitive suggestions (flag names + values)
- *   Commands.argument("flags", StringArgumentType.greedyString())
- *       .suggests(DisguiseTypeArgument::suggestFlags)
+ *   Commands.argument("flags", CommandCompat.greedyString())
+ *       .suggests(CommandCompat.suggestions(DisguiseTypeArgument::suggestFlags))
  *       .executes(ctx -> {
  *           String flags = StringArgumentType.getString(ctx, "flags");
  *           ...
@@ -58,7 +58,7 @@ public final class DisguiseTypeArgument {
      * Parse and return the DisguiseType from a word argument named {@code argName}.
      * Throws a user-friendly error if unrecognised.
      */
-    public static DisguiseType get(CommandContext<CommandSourceStack> ctx, String argName)
+    public static DisguiseType get(CommandContext<?> ctx, String argName)
             throws CommandSyntaxException {
         String value = com.mojang.brigadier.arguments.StringArgumentType.getString(ctx, argName)
                 .toLowerCase();
@@ -71,14 +71,14 @@ public final class DisguiseTypeArgument {
 
     /**
      * Suggests all available disguise type IDs.
-     * Wire to the "type" argument: .suggests(DisguiseTypeArgument::suggest)
+     * Wire to the "type" argument: .suggests(CommandCompat.suggestions(DisguiseTypeArgument::suggest))
      */
     public static CompletableFuture<Suggestions> suggest(
-            CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+            CommandContext<?> ctx, SuggestionsBuilder builder) {
         List<String> ids = Arrays.stream(DisguiseType.values())
                 .map(DisguiseType::getId)
                 .collect(Collectors.toList());
-        return SharedSuggestionProvider.suggest(ids, builder);
+        return SuggestionContext.suggest(ids, builder);
     }
 
     // =========================================================================
@@ -102,10 +102,10 @@ public final class DisguiseTypeArgument {
      *   current argument.  For a greedyString argument this is everything typed
      *   after the type name, e.g. "setColor " or "setBaby setColor R".
      *
-     * Wire to the flags argument: .suggests(DisguiseTypeArgument::suggestFlags)
+     * Wire to the flags argument: .suggests(CommandCompat.suggestions(DisguiseTypeArgument::suggestFlags))
      */
     public static CompletableFuture<Suggestions> suggestFlags(
-            CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+            CommandContext<?> ctx, SuggestionsBuilder builder) {
 
         // Resolve type from context. For command paths that don't carry a "type"
         // argument (e.g. /disguise player <name> <flags> or /disguise as <skin> <flags>)
@@ -116,11 +116,10 @@ public final class DisguiseTypeArgument {
         try {
             type = get(ctx, "type");
         } catch (Exception ignored) {
-            try {
-                var disguise = com.coffee.disguises.core.DisguiseManager.INSTANCE
-                        .getDisguise(ctx.getSource().getPlayerOrException());
-                if (disguise != null) type = disguise.getType();
-            } catch (Exception ignored2) {}
+            var player = CommandCompat.suggestingPlayer(ctx);
+            var disguise = player == null ? null
+                    : com.coffee.disguises.core.DisguiseManager.INSTANCE.getDisguise(player);
+            if (disguise != null) type = disguise.getType();
         }
 
         return suggestFlagsFor(type, builder);
@@ -132,7 +131,7 @@ public final class DisguiseTypeArgument {
      * argument in the command tree.
      */
     public static CompletableFuture<Suggestions> suggestPlayerFlags(
-            CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+            CommandContext<?> ctx, SuggestionsBuilder builder) {
         return suggestFlagsFor(DisguiseType.PLAYER, builder);
     }
 
@@ -144,10 +143,10 @@ public final class DisguiseTypeArgument {
      * "player", the player-skin form).  Once a valid type is complete, falls
      * through to the usual context-aware flag suggestions for that type.
      *
-     * Wire to the greedy argument: .suggests(DisguiseTypeArgument::suggestTypeThenFlags)
+     * Wire to the greedy argument: .suggests(CommandCompat.suggestions(DisguiseTypeArgument::suggestTypeThenFlags))
      */
     public static CompletableFuture<Suggestions> suggestTypeThenFlags(
-            CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
+            CommandContext<?> ctx, SuggestionsBuilder builder) {
 
         String soFar = builder.getRemaining();
         int firstSpace = soFar.indexOf(' ');
@@ -158,7 +157,7 @@ public final class DisguiseTypeArgument {
                     .map(DisguiseType::getId)
                     .collect(Collectors.toList());
             ids.add("player");
-            return SharedSuggestionProvider.suggest(ids, builder);
+            return SuggestionContext.suggest(ids, builder);
         }
 
         String first = soFar.substring(0, firstSpace).toLowerCase();
@@ -180,7 +179,7 @@ public final class DisguiseTypeArgument {
 
         int offsetFromStart = computeTokenStart(soFar);
         SuggestionsBuilder offsetBuilder = builder.createOffset(builder.getStart() + offsetFromStart);
-        return SharedSuggestionProvider.suggest(candidates, offsetBuilder);
+        return SuggestionContext.suggest(candidates, offsetBuilder);
     }
 
     private static CompletableFuture<Suggestions> suggestFlagsFor(
@@ -198,7 +197,7 @@ public final class DisguiseTypeArgument {
         int offsetFromStart = computeTokenStart(soFar);
         SuggestionsBuilder offsetBuilder = builder.createOffset(builder.getStart() + offsetFromStart);
 
-        return SharedSuggestionProvider.suggest(candidates, offsetBuilder);
+        return SuggestionContext.suggest(candidates, offsetBuilder);
     }
 
     /**

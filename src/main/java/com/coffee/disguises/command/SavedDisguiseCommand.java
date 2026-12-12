@@ -1,6 +1,7 @@
 package com.coffee.disguises.command;
 
 import com.coffee.disguises.DisguisesMod;
+import com.coffee.disguises.command.argument.CommandCompat;
 import com.coffee.disguises.command.argument.DisguiseTypeArgument;
 import com.coffee.disguises.core.DisguiseManager;
 import com.coffee.disguises.core.SavedDisguisesManager;
@@ -46,11 +47,11 @@ public class SavedDisguiseCommand {
                         // Name suggestions show existing presets (overwrite);
                         // the disguise string suggests type IDs, then flags.
                         .then(Commands.literal("save")
-                                .then(Commands.argument("name", StringArgumentType.word())
-                                        .suggests(SavedDisguiseCommand::suggestPresetNames)
+                                .then(Commands.argument("name", CommandCompat.word())
+                                        .suggests(CommandCompat.suggestions(SavedDisguiseCommand::suggestPresetNames))
                                         .then(Commands.argument("disguiseString",
-                                                        StringArgumentType.greedyString())
-                                                .suggests(DisguiseTypeArgument::suggestTypeThenFlags)
+                                                        CommandCompat.greedyString())
+                                                .suggests(CommandCompat.suggestions(DisguiseTypeArgument::suggestTypeThenFlags))
                                                 .executes(ctx -> {
                                                     String name = StringArgumentType.getString(ctx, "name");
                                                     String dstr = StringArgumentType.getString(ctx, "disguiseString");
@@ -62,8 +63,8 @@ public class SavedDisguiseCommand {
 
                         // /savedisguise apply <name>
                         .then(Commands.literal("apply")
-                                .then(Commands.argument("name", StringArgumentType.word())
-                                        .suggests(SavedDisguiseCommand::suggestPresetNames)
+                                .then(Commands.argument("name", CommandCompat.word())
+                                        .suggests(CommandCompat.suggestions(SavedDisguiseCommand::suggestPresetNames))
                                         .executes(ctx -> {
                                             String name = StringArgumentType.getString(ctx, "name");
                                             return applyPreset(ctx.getSource(), name);
@@ -73,8 +74,8 @@ public class SavedDisguiseCommand {
 
                         // /savedisguise delete <name>
                         .then(Commands.literal("delete")
-                                .then(Commands.argument("name", StringArgumentType.word())
-                                        .suggests(SavedDisguiseCommand::suggestPresetNames)
+                                .then(Commands.argument("name", CommandCompat.word())
+                                        .suggests(CommandCompat.suggestions(SavedDisguiseCommand::suggestPresetNames))
                                         .executes(ctx -> {
                                             String name = StringArgumentType.getString(ctx, "name");
                                             return deletePreset(ctx.getSource(), name);
@@ -86,15 +87,14 @@ public class SavedDisguiseCommand {
 
     /** Suggests the command source's own saved preset names. */
     private static CompletableFuture<Suggestions> suggestPresetNames(
-            CommandContext<CommandSourceStack> ctx, SuggestionsBuilder builder) {
-        try {
-            ServerPlayer player = ctx.getSource().getPlayerOrException();
-            List<String> presets = SavedDisguisesManager.INSTANCE.list(player.getUUID());
-            String partial = builder.getRemaining().toLowerCase();
-            for (String p : presets) {
-                if (p.startsWith(partial)) builder.suggest(p);
-            }
-        } catch (Exception ignored) {}
+            CommandContext<?> ctx, SuggestionsBuilder builder) {
+        ServerPlayer player = CommandCompat.suggestingPlayer(ctx);
+        if (player == null) return builder.buildFuture();
+        List<String> presets = SavedDisguisesManager.INSTANCE.list(player.getUUID());
+        String partial = builder.getRemaining().toLowerCase();
+        for (String p : presets) {
+            if (p.startsWith(partial)) builder.suggest(p);
+        }
         return builder.buildFuture();
     }
 

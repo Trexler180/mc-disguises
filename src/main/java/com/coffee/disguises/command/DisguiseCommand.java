@@ -1,6 +1,7 @@
 package com.coffee.disguises.command;
 
 import com.coffee.disguises.DisguisesMod;
+import com.coffee.disguises.command.argument.CommandCompat;
 import com.coffee.disguises.command.argument.DisguiseTypeArgument;
 import com.coffee.disguises.command.argument.FlagArgumentParser;
 import com.coffee.disguises.core.DisguiseManager;
@@ -69,13 +70,13 @@ public class DisguiseCommand {
                         .then(Commands.literal("player")
                                 .requires(PermissionCompat.require("disguises.disguise.self",
                                         () -> DisguisesMod.CONFIG.permLevelSelf))
-                                .then(Commands.argument("playerName", StringArgumentType.string())
+                                .then(Commands.argument("playerName", CommandCompat.string())
                                         .executes(ctx -> {
                                             String name = StringArgumentType.getString(ctx, "playerName");
                                             return disguiseSelfAsPlayer(ctx.getSource(), name, "");
                                         })
-                                        .then(Commands.argument("flags", StringArgumentType.greedyString())
-                                                .suggests(DisguiseTypeArgument::suggestFlags)
+                                        .then(Commands.argument("flags", CommandCompat.greedyString())
+                                                .suggests(CommandCompat.suggestions(DisguiseTypeArgument::suggestFlags))
                                                 .executes(ctx -> {
                                                     String name = StringArgumentType.getString(ctx, "playerName");
                                                     String flags = StringArgumentType.getString(ctx, "flags");
@@ -91,13 +92,13 @@ public class DisguiseCommand {
                         .then(Commands.literal("as")
                                 .requires(PermissionCompat.require("disguises.disguise.self",
                                         () -> DisguisesMod.CONFIG.permLevelSelf))
-                                .then(Commands.argument("skinName", StringArgumentType.string())
+                                .then(Commands.argument("skinName", CommandCompat.string())
                                         .executes(ctx -> {
                                             String name = StringArgumentType.getString(ctx, "skinName");
                                             return disguiseSelfAsPlayer(ctx.getSource(), name, "");
                                         })
-                                        .then(Commands.argument("flags", StringArgumentType.greedyString())
-                                                .suggests(DisguiseTypeArgument::suggestFlags)
+                                        .then(Commands.argument("flags", CommandCompat.greedyString())
+                                                .suggests(CommandCompat.suggestions(DisguiseTypeArgument::suggestFlags))
                                                 .executes(ctx -> {
                                                     String name = StringArgumentType.getString(ctx, "skinName");
                                                     String flags = StringArgumentType.getString(ctx, "flags");
@@ -117,14 +118,14 @@ public class DisguiseCommand {
                                 .then(Commands.argument("target", EntityArgument.entity())
                                         // entity → player <skinName> [flags]
                                         .then(Commands.literal("player")
-                                                .then(Commands.argument("skinName", StringArgumentType.string())
+                                                .then(Commands.argument("skinName", CommandCompat.string())
                                                         .executes(ctx -> {
                                                             Entity target = EntityArgument.getEntity(ctx, "target");
                                                             String skin = StringArgumentType.getString(ctx, "skinName");
                                                             return disguiseEntityAsPlayer(ctx.getSource(), target, skin, "");
                                                         })
-                                                        .then(Commands.argument("flags", StringArgumentType.greedyString())
-                                                                .suggests(DisguiseTypeArgument::suggestFlags)
+                                                        .then(Commands.argument("flags", CommandCompat.greedyString())
+                                                                .suggests(CommandCompat.suggestions(DisguiseTypeArgument::suggestFlags))
                                                                 .executes(ctx -> {
                                                                     Entity target = EntityArgument.getEntity(ctx, "target");
                                                                     String skin = StringArgumentType.getString(ctx, "skinName");
@@ -135,15 +136,15 @@ public class DisguiseCommand {
                                                 )
                                         )
                                         // entity → <type> [flags]
-                                        .then(Commands.argument("type", StringArgumentType.word())
-                                                .suggests(DisguiseTypeArgument::suggest)
+                                        .then(Commands.argument("type", CommandCompat.word())
+                                                .suggests(CommandCompat.suggestions(DisguiseTypeArgument::suggest))
                                                 .executes(ctx -> {
                                                     Entity target = EntityArgument.getEntity(ctx, "target");
                                                     DisguiseType type = DisguiseTypeArgument.get(ctx, "type");
                                                     return disguiseEntity(ctx.getSource(), target, type, "");
                                                 })
-                                                .then(Commands.argument("flags", StringArgumentType.greedyString())
-                                                        .suggests(DisguiseTypeArgument::suggestFlags)
+                                                .then(Commands.argument("flags", CommandCompat.greedyString())
+                                                        .suggests(CommandCompat.suggestions(DisguiseTypeArgument::suggestFlags))
                                                         .executes(ctx -> {
                                                             Entity target = EntityArgument.getEntity(ctx, "target");
                                                             DisguiseType type = DisguiseTypeArgument.get(ctx, "type");
@@ -160,17 +161,17 @@ public class DisguiseCommand {
                         .then(Commands.literal("radius")
                                 .requires(PermissionCompat.require("disguises.disguise.radius",
                                         () -> DisguisesMod.CONFIG.permLevelRadius))
-                                .then(Commands.argument("radius", DoubleArgumentType.doubleArg(0.5, 256.0))
+                                .then(Commands.argument("radius", CommandCompat.doubleArg(0.5, 256.0))
                                         // radius → player <skinName> [flags]
                                         .then(Commands.literal("player")
-                                                .then(Commands.argument("skinName", StringArgumentType.string())
+                                                .then(Commands.argument("skinName", CommandCompat.string())
                                                         .executes(ctx -> {
                                                             double radius = DoubleArgumentType.getDouble(ctx, "radius");
                                                             String skin = StringArgumentType.getString(ctx, "skinName");
                                                             return disguiseRadiusAsPlayer(ctx.getSource(), radius, skin, "");
                                                         })
-                                                        .then(Commands.argument("flags", StringArgumentType.greedyString())
-                                                                .suggests(DisguiseTypeArgument::suggestFlags)
+                                                        .then(Commands.argument("flags", CommandCompat.greedyString())
+                                                                .suggests(CommandCompat.suggestions(DisguiseTypeArgument::suggestFlags))
                                                                 .executes(ctx -> {
                                                                     double radius = DoubleArgumentType.getDouble(ctx, "radius");
                                                                     String skin = StringArgumentType.getString(ctx, "skinName");
@@ -181,15 +182,15 @@ public class DisguiseCommand {
                                                 )
                                         )
                                         // radius → <type> [flags]
-                                        .then(Commands.argument("type", StringArgumentType.word())
-                                                .suggests(DisguiseTypeArgument::suggest)
+                                        .then(Commands.argument("type", CommandCompat.word())
+                                                .suggests(CommandCompat.suggestions(DisguiseTypeArgument::suggest))
                                                 .executes(ctx -> {
                                                     double radius = DoubleArgumentType.getDouble(ctx, "radius");
                                                     DisguiseType type = DisguiseTypeArgument.get(ctx, "type");
                                                     return disguiseRadius(ctx.getSource(), radius, type, "");
                                                 })
-                                                .then(Commands.argument("flags", StringArgumentType.greedyString())
-                                                        .suggests(DisguiseTypeArgument::suggestFlags)
+                                                .then(Commands.argument("flags", CommandCompat.greedyString())
+                                                        .suggests(CommandCompat.suggestions(DisguiseTypeArgument::suggestFlags))
                                                         .executes(ctx -> {
                                                             double radius = DoubleArgumentType.getDouble(ctx, "radius");
                                                             DisguiseType type = DisguiseTypeArgument.get(ctx, "type");
@@ -206,8 +207,8 @@ public class DisguiseCommand {
                         .then(Commands.literal("modify")
                                 .requires(PermissionCompat.require("disguises.disguise.self",
                                         () -> DisguisesMod.CONFIG.permLevelSelf))
-                                .then(Commands.argument("flags", StringArgumentType.greedyString())
-                                        .suggests(DisguiseTypeArgument::suggestFlags)
+                                .then(Commands.argument("flags", CommandCompat.greedyString())
+                                        .suggests(CommandCompat.suggestions(DisguiseTypeArgument::suggestFlags))
                                         .executes(ctx -> {
                                             String flags = StringArgumentType.getString(ctx, "flags");
                                             return modifySelf(ctx.getSource(), flags);
@@ -233,16 +234,16 @@ public class DisguiseCommand {
                         //
                         // NOTE: All literal subcommands above must be declared BEFORE
                         // this argument node so Brigadier resolves them first.
-                        .then(Commands.argument("type", StringArgumentType.word())
+                        .then(Commands.argument("type", CommandCompat.word())
                                 .requires(PermissionCompat.require("disguises.disguise.self",
                                         () -> DisguisesMod.CONFIG.permLevelSelf))
-                                .suggests(DisguiseTypeArgument::suggest)
+                                .suggests(CommandCompat.suggestions(DisguiseTypeArgument::suggest))
                                 .executes(ctx -> {
                                     DisguiseType type = DisguiseTypeArgument.get(ctx, "type");
                                     return disguiseSelf(ctx.getSource(), type, "");
                                 })
-                                .then(Commands.argument("flags", StringArgumentType.greedyString())
-                                        .suggests(DisguiseTypeArgument::suggestFlags)
+                                .then(Commands.argument("flags", CommandCompat.greedyString())
+                                        .suggests(CommandCompat.suggestions(DisguiseTypeArgument::suggestFlags))
                                         .executes(ctx -> {
                                             DisguiseType type = DisguiseTypeArgument.get(ctx, "type");
                                             String flags = StringArgumentType.getString(ctx, "flags");
@@ -262,8 +263,8 @@ public class DisguiseCommand {
                                             return disguiseOther(ctx.getSource(), target, type, "");
                                         })
                                         .then(Commands.argument("otherFlags",
-                                                        StringArgumentType.greedyString())
-                                                .suggests(DisguiseTypeArgument::suggestFlags)
+                                                        CommandCompat.greedyString())
+                                                .suggests(CommandCompat.suggestions(DisguiseTypeArgument::suggestFlags))
                                                 .executes(ctx -> {
                                                     DisguiseType type = DisguiseTypeArgument.get(ctx, "type");
                                                     ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
@@ -275,15 +276,15 @@ public class DisguiseCommand {
                                         // /disguise <type> <target> player <name> [flags]
                                         .then(Commands.literal("player")
                                                 .then(Commands.argument("targetPlayerName",
-                                                                StringArgumentType.string())
+                                                                CommandCompat.string())
                                                         .executes(ctx -> {
                                                             ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
                                                             String name = StringArgumentType.getString(ctx, "targetPlayerName");
                                                             return disguiseOtherAsPlayer(ctx.getSource(), target, name, "");
                                                         })
                                                         .then(Commands.argument("targetFlags",
-                                                                        StringArgumentType.greedyString())
-                                                                .suggests(DisguiseTypeArgument::suggestPlayerFlags)
+                                                                        CommandCompat.greedyString())
+                                                                .suggests(CommandCompat.suggestions(DisguiseTypeArgument::suggestPlayerFlags))
                                                                 .executes(ctx -> {
                                                                     ServerPlayer target = EntityArgument.getPlayer(ctx, "target");
                                                                     String name = StringArgumentType.getString(ctx, "targetPlayerName");

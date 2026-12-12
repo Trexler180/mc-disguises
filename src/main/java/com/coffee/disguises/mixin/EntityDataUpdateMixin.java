@@ -157,7 +157,12 @@ public abstract class EntityDataUpdateMixin {
         // Client unconditionally casts the collector to LivingEntity.
         // Drop for inanimate disguises to prevent ClassCastException.
         if (packet instanceof net.minecraft.network.protocol.game.ClientboundTakeItemEntityPacket takePacket) {
-            Entity collector = serverLevel.getEntity(takePacket.getPlayerId());
+            //#if MC>=26.4
+            int collectorId = takePacket.playerId();
+            //#else
+            //$$ int collectorId = takePacket.getPlayerId();
+            //#endif
+            Entity collector = serverLevel.getEntity(collectorId);
             if (collector != null) {
                 Disguise d = DisguiseManager.INSTANCE.getDisguise(collector);
                 if (d != null && d.getType().isInanimate()) ci.cancel();

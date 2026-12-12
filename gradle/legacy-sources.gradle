@@ -3,13 +3,15 @@
 //
 // Two mechanisms, for two kinds of API difference:
 //
-//   * Token-level renames and newer-only enum entries are rewritten here, in
-//     generated copies of the handful of files that need them (LEGACY_SOURCE_FILES).
+//   * Token-level renames, newer-only enum entries and small one-line differences
+//     are rewritten here, in generated copies of the files that need them
+//     (LEGACY_SOURCE_FILES).
 //   * Differences in the *shape* of an API (different constructors, a different
 //     packet, a different mixin target) live in small classes with one copy in
 //     src/main/java (newest API) and one in versions/_legacy-common/src/main/java
-//     (pre-26.3 API, shared by every legacy target).  LEGACY_OVERRIDE_FILES lists
-//     them.  Keep those classes tiny and their signatures identical.
+//     (pre-26.3 API, shared by every target below 26.3).  LEGACY_OVERRIDE_FILES
+//     lists them, with the version the src/main/java copy starts working at.  Keep
+//     those classes tiny and their signatures identical.
 //
 // Before this existed, versions/_legacy-common held hand-maintained duplicates of
 // DisguiseType.java, MetadataBuilder.java and PacketInterceptor.java — 3,724 lines
@@ -17,19 +19,39 @@
 // mod) had to be mirrored by hand or the legacy jars silently drifted.
 //
 // Token rewrites, by the version that introduced the newer name:
+//   26.4: commands.suggestions.SuggestionContext -> commands.SharedSuggestionProvider
 //   26.3: monster.EnderMan -> monster.Enderman
 //   26.2: EntityTypes -> EntityType; monster.cubemob.Slime -> monster.Slime
-// plus `//#if MC>=X` ... `//#endif` blocks, kept only when the target is >= X.
+//
+// Source guards (no nesting):
+//
+//   //#if MC>=X
+//   code for X and newer           (live code in src/main/java)
+//   //#else
+//   //$$ code for targets below X  (commented out in src/main/java, so the
+//   //#endif                          primary build never sees it)
+//
+// The //#else branch is optional.  Every line in it must start with `//$$`.
+// A file that uses a guard must be listed in LEGACY_SOURCE_FILES.
 
 ext.LEGACY_SOURCE_FILES = [
+        "com/coffee/disguises/command/argument/CommandCompat.java",
+        "com/coffee/disguises/command/argument/DisguiseTypeArgument.java",
+        "com/coffee/disguises/compat/PacketCompat.java",
         "com/coffee/disguises/disguise/DisguiseType.java",
+        "com/coffee/disguises/disguise/SoundCompat.java",
+        "com/coffee/disguises/mixin/EntityDataUpdateMixin.java",
         "com/coffee/disguises/packet/MetadataBuilder.java",
         "com/coffee/disguises/packet/PacketInterceptor.java",
+        "com/coffee/disguises/util/PermissionCompat.java",
 ]
 
+// path -> the first version whose API the src/main/java copy is written for.
+// Targets below it compile the versions/_legacy-common copy instead (and skip any
+// generated copy of the same file).
 ext.LEGACY_OVERRIDE_FILES = [
-        "com/coffee/disguises/compat/PacketCompat.java",
-        "com/coffee/disguises/mixin/LivingEntitySwingMixin.java",
+        "com/coffee/disguises/compat/PacketCompat.java"         : "26.3",
+        "com/coffee/disguises/mixin/LivingEntitySwingMixin.java": "26.3",
 ]
 
 // Compares dotted Minecraft versions numerically ("26.1.2" < "26.2" < "26.3").
@@ -48,20 +70,49 @@ ext.compareMcVersions = { String a, String b ->
 ext.transformLegacySource = { String source, String mcVersion ->
     def atLeast = { String v -> compareMcVersions(mcVersion, v) >= 0 }
     StringBuilder out = new StringBuilder(source.length())
-    boolean skipping = false
+    // null outside a guard; otherwise "if" or "else".
+    String section = null
+    boolean keepIf = true
     Set<String> seenImports = new HashSet<String>()
 
     source.eachLine { String line ->
         String trimmed = line.trim()
 
         def guard = trimmed =~ /^\/\/#if MC>=([0-9.]+)$/
-        if (guard.matches()) { skipping = !atLeast(guard.group(1)); return }
+        if (guard.matches()) {
+            if (section != null) throw new GradleException("Nested //#if guards are not supported: ${trimmed}")
+            section = "if"
+            keepIf = atLeast(guard.group(1))
+            return
+        }
         if (trimmed.startsWith("//#if ")) {
             throw new GradleException("Unsupported source guard (only `//#if MC>=X`): ${trimmed}")
         }
-        if (trimmed == "//#endif") { skipping = false; return }
-        if (skipping) return
+        if (trimmed == "//#else") {
+            if (section != "if") throw new GradleException("//#else without a matching //#if")
+            section = "else"
+            return
+        }
+        if (trimmed == "//#endif") {
+            if (section == null) throw new GradleException("//#endif without a matching //#if")
+            section = null
+            return
+        }
+        if (section == "if" && !keepIf) return
+        if (section == "else") {
+            if (!trimmed.startsWith('//$$')) {
+                throw new GradleException("Every line in an //#else branch must start with `//\$\$`: ${trimmed}")
+            }
+            if (keepIf) return
+            // Uncomment, keeping the original indentation.
+            line = line.replaceFirst('^(\\s*)//\\$\\$ ?', '$1')
+        }
 
+        if (!atLeast("26.4")) {
+            line = line.replace("net.minecraft.commands.suggestions.SuggestionContext;",
+                    "net.minecraft.commands.SharedSuggestionProvider;")
+            line = line.replaceAll(/\bSuggestionContext\b/, "SharedSuggestionProvider")
+        }
         if (!atLeast("26.3")) {
             line = line.replace("net.minecraft.world.entity.monster.Enderman;",
                     "net.minecraft.world.entity.monster.EnderMan;")
@@ -81,6 +132,7 @@ ext.transformLegacySource = { String source, String mcVersion ->
 
         out.append(line).append('\n')
     }
+    if (section != null) throw new GradleException("Unterminated //#if guard")
     return out.toString()
 }
 
@@ -90,12 +142,20 @@ ext.transformLegacySource = { String source, String mcVersion ->
 // Deliberately does not touch java.srcDirs: each version build declares its own
 // (plus any per-version override directory), and quietly reassigning it here
 // would make that declaration a lie.
+//
+// A file the version build already excludes from its main source set (because it
+// ships its own copy, like versions/1.21.11's SoundCompat) is not generated.
 ext.applyLegacySources = { String repoRoot, String mcVersion ->
     File sharedSrcRoot = file("${repoRoot}/src/main/java")
     File overrideRoot = file("${repoRoot}/versions/_legacy-common/src/main/java")
     File outRoot = new File(layout.buildDirectory.get().asFile, "generated/sources/legacy/java")
-    List<String> relPaths = LEGACY_SOURCE_FILES
+
+    Set<String> targetExcludes = new HashSet<String>(sourceSets.main.java.excludes)
     List<String> overridePaths = LEGACY_OVERRIDE_FILES
+            .findAll { String rel, String since -> compareMcVersions(mcVersion, since) < 0 }
+            .keySet() as List<String>
+    List<String> relPaths = LEGACY_SOURCE_FILES
+            .findAll { !overridePaths.contains(it) && !targetExcludes.contains(it) }
 
     // Captured into locals so the doLast body below resolves them from its own
     // scope rather than walking the closure owner chain out to project.ext,

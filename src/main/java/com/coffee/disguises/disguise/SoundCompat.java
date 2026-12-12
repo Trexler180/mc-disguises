@@ -1,5 +1,8 @@
 package com.coffee.disguises.disguise;
 
+import java.util.Optional;
+
+import net.minecraft.core.Holder;
 import net.minecraft.sounds.SoundEvent;
 import net.minecraft.sounds.SoundEvents;
 import net.minecraft.world.entity.animal.chicken.ChickenSoundVariants;
@@ -12,51 +15,63 @@ final class SoundCompat {
     private SoundCompat() {
     }
 
+    // 26.4 made every sound in a sound variant optional; a missing one means
+    // "no sound", which callers already handle as null.
+    //#if MC>=26.4
+    private static SoundEvent resolve(Optional<Holder<SoundEvent>> sound) {
+        return sound.map(Holder::value).orElse(null);
+    }
+    //#else
+    //$$ private static SoundEvent resolve(Holder<SoundEvent> sound) {
+    //$$     return sound.value();
+    //$$ }
+    //#endif
+
     static SoundEvent catAmbientSound() {
-        return SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound().value();
+        return resolve(SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound());
     }
 
     static SoundEvent catHurtSound() {
-        return SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().hurtSound().value();
+        return resolve(SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().hurtSound());
     }
 
     static SoundEvent catDeathSound() {
-        return SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().deathSound().value();
+        return resolve(SoundEvents.CAT_SOUNDS.get(CatSoundVariants.SoundSet.CLASSIC).adultSounds().deathSound());
     }
 
     static SoundEvent chickenAmbientSound() {
-        return SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound().value();
+        return resolve(SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound());
     }
 
     static SoundEvent chickenHurtSound() {
-        return SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().hurtSound().value();
+        return resolve(SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().hurtSound());
     }
 
     static SoundEvent chickenDeathSound() {
-        return SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().deathSound().value();
+        return resolve(SoundEvents.CHICKEN_SOUNDS.get(ChickenSoundVariants.SoundSet.CLASSIC).adultSounds().deathSound());
     }
 
     static SoundEvent cowAmbientSound() {
-        return SoundEvents.COW_SOUNDS.get(CowSoundVariants.SoundSet.CLASSIC).ambientSound().value();
+        return resolve(SoundEvents.COW_SOUNDS.get(CowSoundVariants.SoundSet.CLASSIC).ambientSound());
     }
 
     static SoundEvent cowHurtSound() {
-        return SoundEvents.COW_SOUNDS.get(CowSoundVariants.SoundSet.CLASSIC).hurtSound().value();
+        return resolve(SoundEvents.COW_SOUNDS.get(CowSoundVariants.SoundSet.CLASSIC).hurtSound());
     }
 
     static SoundEvent cowDeathSound() {
-        return SoundEvents.COW_SOUNDS.get(CowSoundVariants.SoundSet.CLASSIC).deathSound().value();
+        return resolve(SoundEvents.COW_SOUNDS.get(CowSoundVariants.SoundSet.CLASSIC).deathSound());
     }
 
     static SoundEvent pigAmbientSound() {
-        return SoundEvents.PIG_SOUNDS.get(PigSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound().value();
+        return resolve(SoundEvents.PIG_SOUNDS.get(PigSoundVariants.SoundSet.CLASSIC).adultSounds().ambientSound());
     }
 
     static SoundEvent pigHurtSound() {
-        return SoundEvents.PIG_SOUNDS.get(PigSoundVariants.SoundSet.CLASSIC).adultSounds().hurtSound().value();
+        return resolve(SoundEvents.PIG_SOUNDS.get(PigSoundVariants.SoundSet.CLASSIC).adultSounds().hurtSound());
     }
 
     static SoundEvent pigDeathSound() {
-        return SoundEvents.PIG_SOUNDS.get(PigSoundVariants.SoundSet.CLASSIC).adultSounds().deathSound().value();
+        return resolve(SoundEvents.PIG_SOUNDS.get(PigSoundVariants.SoundSet.CLASSIC).adultSounds().deathSound());
     }
 }

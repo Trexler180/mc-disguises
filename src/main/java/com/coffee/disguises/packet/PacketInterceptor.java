@@ -375,7 +375,7 @@ public class PacketInterceptor {
         // will crash with "Server tried to update attributes of a non-living entity".
         // ARMOR_STAND is classified as inanimate here but IS a LivingEntity — include it.
         if (!disguise.getType().isInanimate() || disguise.getType() == DisguiseType.ARMOR_STAND) {
-            sendScaleAttributeToId(player, puppetId, 1.0 / 3.0);
+            sendScaleAttributeToId(player, puppetId, DisguisesMod.CONFIG.selfViewScale());
         }
 
         // Send the player's current pose and movement flags immediately so the puppet starts

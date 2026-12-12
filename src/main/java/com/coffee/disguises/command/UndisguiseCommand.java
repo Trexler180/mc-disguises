@@ -1,6 +1,7 @@
 package com.coffee.disguises.command;
 
 import com.coffee.disguises.DisguisesMod;
+import com.coffee.disguises.command.argument.CommandCompat;
 import com.coffee.disguises.core.DisguiseManager;
 import com.coffee.disguises.util.PermissionCompat;
 import com.mojang.brigadier.CommandDispatcher;
@@ -38,7 +39,7 @@ public class UndisguiseCommand {
                                 .requires(PermissionCompat.require("disguises.undisguise.radius",
                                         () -> DisguisesMod.CONFIG.permLevelRadius))
                                 .then(Commands.argument("radius",
-                                                com.mojang.brigadier.arguments.DoubleArgumentType.doubleArg(0.5, 256.0))
+                                                CommandCompat.doubleArg(0.5, 256.0))
                                         .executes(ctx -> {
                                             double radius = com.mojang.brigadier.arguments.DoubleArgumentType
                                                     .getDouble(ctx, "radius");

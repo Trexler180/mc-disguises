@@ -1,5 +1,6 @@
 package com.coffee.disguises.command;
 
+import com.coffee.disguises.command.argument.CommandCompat;
 import com.coffee.disguises.command.argument.FlagArgumentParser;
 import com.coffee.disguises.disguise.DisguiseType;
 import com.mojang.brigadier.CommandDispatcher;
@@ -29,14 +30,14 @@ public class DisguiseHelpCommand {
                         .executes(ctx -> listAllTypes(ctx.getSource()))
 
                         // /disguisehelp <type> → show flags for type
-                        .then(Commands.argument("type", StringArgumentType.word())
-                                .suggests((ctx, builder) -> {
+                        .then(Commands.argument("type", CommandCompat.word())
+                                .suggests(CommandCompat.suggestions((ctx, builder) -> {
                                     String soFar = builder.getRemaining().toLowerCase();
                                     for (DisguiseType t : DisguiseType.values()) {
                                         if (t.getId().startsWith(soFar)) builder.suggest(t.getId());
                                     }
                                     return builder.buildFuture();
-                                })
+                                }))
                                 .executes(ctx -> {
                                     String typeName = StringArgumentType.getString(ctx, "type");
                                     Optional<DisguiseType> opt = DisguiseType.fromId(typeName);

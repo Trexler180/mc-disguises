@@ -1,6 +1,7 @@
 package com.coffee.disguises.command;
 
 import com.coffee.disguises.DisguisesMod;
+import com.coffee.disguises.command.argument.CommandCompat;
 import com.coffee.disguises.command.argument.FlagArgumentParser;
 import com.coffee.disguises.core.DisguiseManager;
 import com.coffee.disguises.disguise.Disguise;
@@ -123,14 +124,14 @@ public class DisguisesAdminCommand {
                         .then(Commands.literal("observer")
                                 .then(Commands.argument("target", EntityArgument.entity())
                                         .then(Commands.argument("viewer", EntityArgument.player())
-                                                .then(Commands.argument("type", StringArgumentType.word())
+                                                .then(Commands.argument("type", CommandCompat.word())
                                                         .executes(ctx -> {
                                                             Entity target = EntityArgument.getEntity(ctx, "target");
                                                             ServerPlayer viewer = EntityArgument.getPlayer(ctx, "viewer");
                                                             String typeStr = StringArgumentType.getString(ctx, "type");
                                                             return setObserverDisguise(ctx.getSource(), target, viewer, typeStr, "");
                                                         })
-                                                        .then(Commands.argument("flags", StringArgumentType.greedyString())
+                                                        .then(Commands.argument("flags", CommandCompat.greedyString())
                                                                 .executes(ctx -> {
                                                                     Entity target = EntityArgument.getEntity(ctx, "target");
                                                                     ServerPlayer viewer = EntityArgument.getPlayer(ctx, "viewer");

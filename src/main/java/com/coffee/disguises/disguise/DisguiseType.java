@@ -37,6 +37,10 @@ import java.util.function.Supplier;
  *   CAMEL_HUSK, HAPPY_GHAST,
  *   NAUTILUS, ZOMBIE_NAUTILUS,
  *   PARCHED, COPPER_GOLEM       1.21.4 – 1.21.11
+ *   SULFUR_CUBE                 26.2
+ *   POPLAR_BOAT, POPLAR_CHEST_BOAT  26.3
+ *   FROSTBITE, ICE_BALL         26.4
+ *   (26.2+ entries are guarded with //#if, see gradle/legacy-sources.gradle)
  */
 public enum DisguiseType {
 
@@ -341,6 +345,14 @@ public enum DisguiseType {
             () -> SoundEvents.EVOKER_HURT,
             () -> SoundEvents.EVOKER_DEATH),
 
+    //#if MC>=26.4
+    // Snowy zombie variant added in 26.4; throws ice balls.
+    FROSTBITE("frostbite", EntityTypes.FROSTBITE, LivingEntityWatcher.class, false,
+            () -> SoundEvents.FROSTBITE_AMBIENT,
+            () -> SoundEvents.FROSTBITE_HURT,
+            () -> SoundEvents.FROSTBITE_DEATH),
+    //#endif
+
     GHAST("ghast", EntityTypes.GHAST, LivingEntityWatcher.class, false,
             () -> SoundEvents.GHAST_AMBIENT,
             () -> SoundEvents.GHAST_HURT,
@@ -522,6 +534,9 @@ public enum DisguiseType {
     EXPERIENCE_BOTTLE("experience_bottle", EntityTypes.EXPERIENCE_BOTTLE, FlagWatcher.class, true, null, null, null),
     FIREBALL("fireball", EntityTypes.FIREBALL, FlagWatcher.class, true, null, null, null),
     FIREWORK_ROCKET("firework_rocket", EntityTypes.FIREWORK_ROCKET, FlagWatcher.class, true, null, null, null),
+    //#if MC>=26.4
+    ICE_BALL("ice_ball", EntityTypes.ICE_BALL, FlagWatcher.class, true, null, null, null),
+    //#endif
     SMALL_FIREBALL("small_fireball", EntityTypes.SMALL_FIREBALL, FlagWatcher.class, true, null, null, null),
     SNOWBALL("snowball", EntityTypes.SNOWBALL, FlagWatcher.class, true, null, null, null),
     SPECTRAL_ARROW("spectral_arrow", EntityTypes.SPECTRAL_ARROW, FlagWatcher.class, true, null, null, null),

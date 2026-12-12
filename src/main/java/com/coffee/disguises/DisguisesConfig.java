@@ -31,6 +31,18 @@ public class DisguisesConfig {
     /** Whether players see their own disguise by default (requires selfDisguise command) */
     public boolean selfDisguiseDefault = false;
 
+    /**
+     * Size of your own disguise in self-view, as a percentage of its real size
+     * (10-100). The self-view model stands where you stand, so at full size a large
+     * mob can get in the way of the first-person camera; lower this if it does.
+     */
+    public int selfViewScalePercent = 100;
+
+    /** {@link #selfViewScalePercent} clamped to 10-100, as a scale factor. */
+    public double selfViewScale() {
+        return Math.max(10, Math.min(100, selfViewScalePercent)) / 100.0;
+    }
+
     // ---- Player disguises ----
     /** Show the fake player entry in the tab list while it loads the skin */
     public boolean showDisguiseInTab = false;

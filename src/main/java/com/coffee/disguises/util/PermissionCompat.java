@@ -1,5 +1,9 @@
 package com.coffee.disguises.util;
 
+//#if MC>=26.4
+import net.fabricmc.fabric.api.permission.v1.PermissionContext;
+import net.fabricmc.fabric.api.permission.v1.PermissionPredicates;
+//#endif
 import net.minecraft.commands.CommandSourceStack;
 import net.minecraft.server.permissions.Permission;
 import net.minecraft.server.permissions.PermissionLevel;
@@ -33,7 +37,19 @@ public final class PermissionCompat {
      */
     public static Predicate<CommandSourceStack> require(
             String permission, IntSupplier fallbackLevel) {
-        return source -> check(source, permission, fallbackLevel.getAsInt());
+        //#if MC>=26.4
+        // Since 26.4 a command requirement must be one the game can identify
+        // (vanilla's PermissionProviderCheck or Fabric's PermissionPredicates); a
+        // bare lambda is rejected when the command is registered.  `false` is the
+        // answer for anything that is not a command source, which never happens
+        // for these server-side commands.
+        return PermissionPredicates.custom(context -> {
+            CommandSourceStack source = context.orElse(PermissionContext.COMMAND_SOURCE_STACK, null);
+            return source != null && check(source, permission, fallbackLevel.getAsInt());
+        }, false);
+        //#else
+        //$$ return source -> check(source, permission, fallbackLevel.getAsInt());
+        //#endif
     }
 
     public static boolean check(CommandSourceStack source, String permission, int fallbackLevel) {

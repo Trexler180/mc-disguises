@@ -8,7 +8,7 @@ Over 100 entity types are supported, from passive animals and hostile mobs to ot
 
 For build instructions and source, see the [GitHub repository](https://github.com/Trexler180/mc-disguises#readme).
 
-**Requires** Fabric Loader and Fabric API. The main build targets Minecraft 26.3, with alternate 26.2, 26.1.2 and 1.21.11 builds available.
+**Requires** Fabric Loader and Fabric API. The main build targets Minecraft 26.4, with alternate 26.3, 26.2, 26.1.2 and 1.21.11 builds available.
 
 ---
 
@@ -66,11 +66,11 @@ Full tab-completion for all flags and their values is supported.
 **100+ entity types** across all categories:
 
 - **Passive animals**: Cow, Sheep, Pig, Horse, Donkey, Mule, Cat, Wolf, Fox, Panda, Axolotl, Frog, Goat, Bee, Strider, Parrot, Rabbit, Llama, Turtle, Mooshroom, Villager, Iron Golem, Snow Golem, and more
-- **Hostile / neutral mobs**: Zombie, Skeleton, Creeper, Enderman, Blaze, Warden, Breeze, Pillager, Piglin, Ravager, Shulker, Phantom, Slime, Magma Cube, and more
+- **Hostile / neutral mobs**: Zombie, Skeleton, Creeper, Enderman, Blaze, Warden, Breeze, Pillager, Piglin, Ravager, Shulker, Phantom, Slime, Magma Cube, Frostbite (26.4), and more
 - **Player**: Disguise as any player (with their skin)
 - **Block / display entities**: Falling Block, Block Display, Item
-- **Vehicles**: All boat variants (22 on 26.3, including poplar), all 7 minecart types
-- **Projectiles**: Arrow, Trident, Firework Rocket, Ender Pearl, Snowball, and more
+- **Vehicles**: All boat variants (22 on 26.3+, including poplar), all 7 minecart types
+- **Projectiles**: Arrow, Trident, Firework Rocket, Ender Pearl, Snowball, Ice Ball (26.4), and more
 
 ---
 
@@ -119,6 +119,7 @@ Full tab-completion for all flags and their values is supported.
 | `actionBarIntervalTicks` | `100` | How often the action bar reminder appears (0 = only on change) |
 | `disguiseSounds` | `true` | Replace sounds with the disguise type's sounds |
 | `selfDisguiseDefault` | `false` | Players see their own disguise by default |
+| `selfViewScalePercent` | `100` | Size of your own disguise in self-view (10-100%); lower it if a large disguise blocks your first-person view |
 | `showDisguiseInTab` | `false` | Keep fake player disguises visible in the tab list while skins load |
 | `tabRemoveDelayTicks` | `20` | Ticks before removing a fake player tab entry after spawn |
 | `disguiseNamesInChat` | `false` | Show disguise names as signed-chat display names (also configurable with `/disguises names chat`) |
@@ -142,8 +143,8 @@ Full tab-completion for all flags and their values is supported.
 
 - **Fabric Loader**
 - **Fabric API**
-- Main build: Minecraft 26.3
-- Alternate builds: Minecraft 26.2, 26.1.2 and 1.21.11
+- Main build: Minecraft 26.4
+- Alternate builds: Minecraft 26.3, 26.2, 26.1.2 and 1.21.11
 
 ---
 

@@ -8,6 +8,7 @@ import java.nio.file.Files;
 import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
+import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
@@ -39,6 +40,18 @@ class DisguisesConfigTest {
         assertFalse(config.disguiseNamesInChat);
         assertFalse(config.disguiseNamesInDeathMessages);
         assertTrue(config.revealRealNameOnHover);
+        assertEquals(100, config.selfViewScalePercent);
+    }
+
+    @Test
+    void selfViewScaleIsClamped() {
+        DisguisesConfig config = new DisguisesConfig();
+        config.selfViewScalePercent = 0;
+        assertEquals(0.1, config.selfViewScale(), 1e-9);
+        config.selfViewScalePercent = 500;
+        assertEquals(1.0, config.selfViewScale(), 1e-9);
+        config.selfViewScalePercent = 50;
+        assertEquals(0.5, config.selfViewScale(), 1e-9);
     }
 
     @Test

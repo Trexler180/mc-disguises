@@ -1,5 +1,5 @@
 plugins {
-	id 'net.fabricmc.fabric-loom' version '1.16.1'
+	id 'net.fabricmc.fabric-loom' version '1.20.1'
 	id 'maven-publish'
 }
 
@@ -108,6 +108,16 @@ java {
 	// that don't declare an intermediary source namespace in their javadoc jars.
 	sourceCompatibility = JavaVersion.toVersion(javaRelease)
 	targetCompatibility = JavaVersion.toVersion(javaRelease)
+}
+
+tasks.register("buildMc263", Exec) {
+	group = "build"
+	description = "Builds the alternate Minecraft 26.3 jar without changing the main target."
+	if (org.gradle.internal.os.OperatingSystem.current().isWindows()) {
+		commandLine "cmd", "/c", "gradlew.bat", "-p", "versions/26.3", "build"
+	} else {
+		commandLine "./gradlew", "-p", "versions/26.3", "build"
+	}
 }
 
 tasks.register("buildMc262", Exec) {

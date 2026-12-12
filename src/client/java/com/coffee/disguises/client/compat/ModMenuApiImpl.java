@@ -67,6 +67,14 @@ public class ModMenuApiImpl implements ModMenuApi {
                 .build());
 
         general.addEntry(entries
+                .startIntSlider(Component.literal("Self-View Size (%)"),
+                        DisguisesMod.CONFIG.selfViewScalePercent, 10, 100)
+                .setDefaultValue(100)
+                .setTooltip(Component.literal("How big your own disguise looks in self-view. Lower it if a large disguise blocks your first-person view."))
+                .setSaveConsumer(v -> DisguisesMod.CONFIG.selfViewScalePercent = v)
+                .build());
+
+        general.addEntry(entries
                 .startBooleanToggle(Component.literal("Show Equipment Through Disguise"),
                         DisguisesMod.CONFIG.showEquipmentThroughDisguise)
                 .setDefaultValue(false)

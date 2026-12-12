@@ -13,7 +13,8 @@ import net.minecraft.world.entity.PositionPath;
 /**
  * Movement, removal and swing packets whose shape changed in Minecraft 26.3.
  *
- * This is the 26.3 implementation.  Targets older than 26.3 compile
+ * This is the 26.3+ implementation (later changes are guarded inline with
+ * //#if, see gradle/legacy-sources.gradle).  Targets older than 26.3 compile
  * versions/_legacy-common/.../PacketCompat.java instead (see
  * gradle/legacy-sources.gradle); both must keep the same signatures.
  */
@@ -43,7 +44,11 @@ public final class PacketCompat {
     /** Absolute position + rotation of {@code source}, sent for entity id {@code entityId}. */
     public static ClientboundEntityPositionSyncPacket positionSync(int entityId, Entity source) {
         return new ClientboundEntityPositionSyncPacket(entityId, PositionPath.of(source.position()),
-                source.getYRot(), source.getXRot(), source.onGround());
+                //#if MC>=26.4
+                source.getYRot(), source.getXRot(), source.getYHeadRot(), source.onGround());
+                //#else
+                //$$ source.getYRot(), source.getXRot(), source.onGround());
+                //#endif
     }
 
     /**
